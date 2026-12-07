@@ -920,11 +920,20 @@ function sitOn(seat){
 function standUp(){
   if (!sitting) return;
   var s = sitting; sitting = null;
-  var fx = Math.sin(player.rotation.y), fz = Math.cos(player.rotation.y);
-  var px = s.x + fx*0.75, pz = s.z + fz*0.75;
-  if (collide(px, pz)){ px = s.x - fx*0.75; pz = s.z - fz*0.75; }
-  if (collide(px, pz)){ px = s.x + 0.75; pz = s.z; }
-  player.position.set(px, 0, pz);
+  /* ring-search a free standing spot around the seat; prefer facing direction */
+  var base = Math.atan2(Math.sin(player.rotation.y), Math.cos(player.rotation.y));
+  var found = null;
+  var radii = [0.8, 1.05, 1.35];
+  for (var ri=0; ri<radii.length && !found; ri++){
+    for (var k=0; k<16; k++){
+      var a = base + (k%2 ? 1 : -1) * Math.ceil(k/2) * (Math.PI/8);
+      var px = s.x + Math.sin(a)*radii[ri], pz = s.z + Math.cos(a)*radii[ri];
+      if (!collide(px, pz)){ found = { x:px, z:pz }; break; }
+    }
+  }
+  if (!found) found = { x:0.2, z:4.2 }; /* spawn point fallback: always free */
+  player.position.set(found.x, 0, found.z);
+  player.rotation.y = Math.atan2(found.x - s.x, found.z - s.z);
 }
 seats.forEach(function(g){
   markInteractive(g, '点击坐下歇歇', function(){
