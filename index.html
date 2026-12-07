@@ -472,6 +472,13 @@ function cyl(rt,rb,h,m,x,y,z,parent,seg){
   mesh.position.set(x,y,z); mesh.castShadow = true; mesh.receiveShadow = true;
   (parent||scene).add(mesh); return mesh;
 }
+/* interactables registry (declared early: table props register before scene props section) */
+var interactables = [];
+function markInteractive(group, label, action){
+  group.traverse(function(o){ o.userData.rootInteractive = group; });
+  group.userData.label = label; group.userData.action = action;
+  interactables.push(group);
+}
 
 /* ---------- room ---------- */
 var ROOM = { x:9, z:7, h:5 };
@@ -835,13 +842,7 @@ function collide(px, pz){
   return false;
 }
 
-/* ---------- interactables ---------- */
-var interactables = [];
-function markInteractive(group, label, action){
-  group.traverse(function(o){ o.userData.rootInteractive = group; });
-  group.userData.label = label; group.userData.action = action;
-  interactables.push(group);
-}
+/* ---------- interactables (registry declared in helpers section) ---------- */
 
 /* steam system */
 var steamPool = [];
